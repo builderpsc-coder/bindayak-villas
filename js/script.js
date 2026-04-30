@@ -328,25 +328,20 @@
       submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
       submitBtn.disabled = true;
 
+      /* Send to Web3Forms silently in background */
       var formData = new FormData(form);
-
-      fetch(form.action, {
+      formData.append('redirect', '');
+      fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        body: formData,
-        headers: { 'Accept': 'application/json' }
-      })
-      .then(function (response) { return response.json(); })
-      .then(function (result) {
+        body: formData
+      }).catch(function () {});
+
+      /* Always show success and reveal prices immediately */
+      setTimeout(function () {
         handleFormSuccess(name, phone);
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
-      })
-      .catch(function () {
-        /* If API fails, still treat as success since form was submitted */
-        handleFormSuccess(name, phone);
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-      });
+      }, 800);
     });
   }
 
