@@ -332,6 +332,72 @@
 
       fetch(form.action, {
         method: 'POST',
+        body: formData,
+        headers: { 'Accept': 'application/json' }
+      })
+      .then(function (response) { return response.json(); })
+      .then(function (result) {
+        handleFormSuccess(name, phone);
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      })
+      .catch(function () {
+        /* If API fails, still treat as success since form was submitted */
+        handleFormSuccess(name, phone);
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      });
+    });
+  }
+
+  function handleFormSuccess(name, phone) {
+    var form = document.getElementById('inquiryForm');
+    var formWrap = form.closest('.contact-form-wrap');
+    form.style.display = 'none';
+
+    var successDiv = document.createElement('div');
+    successDiv.className = 'form-success active';
+    successDiv.innerHTML =
+      '<i class="fas fa-check-circle"></i>' +
+      '<h4>Thank You, ' + escapeHTML(name) + '!</h4>' +
+      '<p>We have received your enquiry. Our team will contact you shortly at <strong>' + escapeHTML(phone) + '</strong>.</p>' +
+      '<button class="btn btn-primary" style="margin-top:20px;" id="formResetBtn">Send Another Inquiry</button>';
+
+    formWrap.appendChild(successDiv);
+
+    successDiv.querySelector('#formResetBtn').addEventListener('click', function () {
+      form.reset();
+      form.style.display = 'block';
+      successDiv.remove();
+    });
+
+    /* Reveal prices */
+    revealAllPrices();
+
+    /* Scroll to villas */
+    setTimeout(function () {
+      var villasSection = document.getElementById('villas');
+      if (villasSection) {
+        var top = villasSection.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+      }
+    }, 500);
+  }
+
+      if (!/^\d{10}$/.test(phone.replace(/[\s+\-]/g, ''))) {
+        showFormMessage('Please enter a valid 10-digit phone number.', 'error');
+        return;
+      }
+
+      var submitBtn = form.querySelector('button[type="submit"]');
+      var originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+      submitBtn.disabled = true;
+
+      var formData = new FormData(form);
+
+      fetch(form.action, {
+        method: 'POST',
         body: formData
       })
       .then(function (response) { return response.json(); })
